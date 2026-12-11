@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petualangan Limit Matematika: Game Ular Tangga</title>
+<style>
+:root{--bl:#8fd3ff;--bd:#3a7bd5;--pu:#6c3fc9;--pl:#ede7ff;--ye:#ffd23f;--tx:#2a2250;--ok:#1f9d55;--no:#d64545}
+*{box-sizing:border-box;margin:0;padding:0}
+#app{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--tx);min-height:100vh;background:linear-gradient(160deg,#d8f0ff 0%,#e9e2ff 55%,#fff6d6 100%);padding:14px;line-height:1.55}
+.wrap{max-width:980px;margin:auto}
+.page{display:none;animation:in .4s ease}.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 24px rgba(80,60,160,.15);margin-bottom:16px}
+h1,h2,h3{line-height:1.25}h2{color:var(--pu);margin-bottom:12px}h3{color:var(--bd);margin:14px 0 6px}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:700;padding:12px 22px;border-radius:50px;background:linear-gradient(135deg,var(--pu),var(--bd));color:#fff;box-shadow:0 4px 0 #3b2290;transition:.15s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2290}
+.btn.y{background:var(--ye);color:#3b2a00;box-shadow:0 4px 0 #c99a00}.btn.g{background:#fff;color:var(--pu);border:2px solid var(--pu);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.top b{flex:1;color:var(--pu)}
+.hero{text-align:center;padding:30px 18px;background:linear-gradient(135deg,var(--pu),var(--bd));color:#fff}
+.hero h1{font-size:clamp(1.6rem,5vw,2.6rem);margin:10px 0}.hero .tag{display:inline-block;background:var(--ye);color:#3b2a00;font-weight:700;padding:4px 16px;border-radius:30px;margin:4px}
+.hero .ill{font-size:3.2rem;animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.mi{cursor:pointer;text-align:center;border:3px solid transparent;transition:.2s}.mi:hover{border-color:var(--ye);transform:translateY(-4px)}.mi span{font-size:2.4rem;display:block}
+ol,ul{padding-left:22px}li{margin:5px 0}
+.lim{font-weight:600}.lim sub{font-size:.7em}.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.92em}
+.f>i{font-style:normal;padding:0 4px}.f>i:first-child{border-bottom:1.5px solid currentColor}
+.math{background:var(--pl);border-left:5px solid var(--pu);border-radius:12px;padding:12px 16px;margin:8px 0;font-size:1.05rem;overflow-x:auto}
+.ex{background:#fffbe6;border-left:5px solid var(--ye);border-radius:12px;padding:12px 16px;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.st{background:#fff;border-radius:14px;padding:8px;text-align:center;box-shadow:0 3px 10px rgba(80,60,160,.12)}.st b{display:block;font-size:1.4rem;color:var(--pu)}.st small{font-size:.75rem}
+.gm{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:16px;align-items:start}
+@media(max-width:800px){.gm{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+#board{position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:visible;box-shadow:0 8px 24px rgba(80,60,160,.25);border:4px solid var(--pu);background:#fff}
+#cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr)}
+.c{font-size:clamp(.5rem,1.7vw,.8rem);font-weight:700;padding:2px 3px;color:#4a3d8a;position:relative}
+.c.a{background:#e4f4ff}.c.b{background:#f1ebff}.c.q{background:#fff2b8}.c.q::after{content:"?";position:absolute;right:3px;bottom:0;font-size:1.1em;color:#c98a00}
+.c.e{background:#ffd23f}
+#svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pawn{position:absolute;width:6%;height:6%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a,#d62f2f);border:2px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.4);transition:left .25s,top .25s;z-index:5}
+.side{display:flex;flex-direction:column;gap:12px;align-items:center}
+#dice{font-size:5rem;line-height:1;background:#fff;border-radius:18px;padding:6px 18px;box-shadow:0 4px 14px rgba(0,0,0,.15)}#dice.r{animation:sh .15s infinite}
+@keyframes sh{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+#msg{text-align:center;min-height:48px;font-weight:600}
+.leg{font-size:.82rem;color:#5b5088}
+.ov{position:fixed;inset:0;background:rgba(30,20,80,.65);display:none;align-items:center;justify-content:center;z-index:99;padding:14px}.ov.on{display:flex}
+.md{background:#fff;border-radius:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:22px;animation:in .3s}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2px solid #d4c9ff;border-radius:12px;background:#faf8ff;font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--pu);background:var(--pl)}.opt.ok{background:#d8f5e3;border-color:var(--ok)}.opt.no{background:#fde0e0;border-color:var(--no)}
+.fb{margin-top:10px;padding:12px;border-radius:12px;font-weight:700}.fb.ok{background:#d8f5e3;color:var(--ok)}.fb.no{background:#fde0e0;color:var(--no)}
+.fb p{font-weight:400;color:var(--tx);margin-top:6px}
+.dif{display:inline-block;font-size:.75rem;padding:2px 10px;border-radius:20px;background:var(--ye);font-weight:700}
+.rq{margin:14px 0}.rq label{margin-right:12px;white-space:nowrap}
+textarea{width:100%;min-height:80px;padding:10px;border:2px solid #d4c9ff;border-radius:12px;font:inherit}
+.tag2{display:inline-block;padding:3px 12px;border-radius:20px;background:var(--pl);margin:3px;font-size:.9rem}
+.prof td{padding:8px 12px;border-bottom:1px solid #eee}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap">
+
+<section class="page on" id="home">
+ <div class="card hero">
+  <div class="ill">🎲 🪜 🐍</div>
+  <span class="tag">Matematika Wajib Kelas XII</span><span class="tag">Materi: Limit Fungsi</span>
+  <h1>PETUALANGAN LIMIT MATEMATIKA:<br>GAME ULAR TANGGA</h1>
+  <p>Belajar limit sambil bermain! Lempar dadu, jawab soal, dan capai kotak 100.</p>
+  <div class="row"><button class="btn y" onclick="go('menu')">▶ MULAI BELAJAR</button><button class="btn g" onclick="go('petunjuk')">📖 PETUNJUK PENGGUNAAN</button></div>
+ </div>
+</section>
+
+<section class="page" id="petunjuk">
+ <div class="top"><button class="btn g" onclick="go('home')">← Kembali</button><b>Petunjuk Penggunaan</b></div>
+ <div class="card"><ol>
+  <li>Klik <b>MULAI BELAJAR</b>, lalu pilih menu pada Menu Utama.</li>
+  <li>Baca <b>Tujuan</b> dan <b>Materi Pembelajaran</b> terlebih dahulu.</li>
+  <li>Buka <b>Game Ular Tangga</b>, tekan <b>LEMPAR DADU</b>. Pion berjalan sesuai angka dadu.</li>
+  <li>Soal muncul bila pion berhenti di <b>pangkal tangga</b>, <b>kepala ular</b>, atau kotak berlabel <b>?</b>. Soal wajib dijawab sebelum permainan lanjut.</li>
+  <li><b>Pangkal tangga:</b> jawab benar → naik; salah → tetap di tempat.</li>
+  <li><b>Kepala ular:</b> jawab benar → selamat; salah → turun ke ekor ular.</li>
+  <li>Untuk menang, pion harus tepat di kotak <b>100</b> (angka dadu berlebih tidak menggerakkan pion).</li>
+  <li>Setiap jawaban benar bernilai <b>10 poin</b>. Setelah selesai, isi <b>Refleksi Diri</b>.</li></ol></div>
+</section>
+
+<section class="page" id="menu">
+ <div class="top"><button class="btn g" onclick="go('home')">← Beranda</button><b>Menu Utama</b></div>
+ <div class="grid">
+  <div class="card mi" onclick="go('tujuan')"><span>🎯</span><h3>Tujuan Pembelajaran</h3></div>
+  <div class="card mi" onclick="go('materi')"><span>📚</span><h3>Materi Pembelajaran</h3></div>
+  <div class="card mi" onclick="go('game')"><span>🎲</span><h3>Game Ular Tangga</h3><small>Latihan soal terintegrasi</small></div>
+  <div class="card mi" onclick="go('refleksi')"><span>📝</span><h3>Refleksi Diri</h3></div>
+  <div class="card mi" onclick="go('profil')"><span>👤</span><h3>Profil Pembuat</h3></div>
+ </div>
+</section>
+
+<section class="page" id="tujuan">
+ <div class="top"><button class="btn g" onclick="go('menu')">← Menu</button><b>Tujuan Pembelajaran</b></div>
+ <div class="card"><h2>🎯 Tujuan Pembelajaran</h2><p>Setelah mengikuti pembelajaran, peserta didik diharapkan mampu:</p><ol>
+  <li>Memahami pengertian limit fungsi aljabar.</li>
+  <li>Menjelaskan konsep limit fungsi secara intuitif dan matematis.</li>
+  <li>Menentukan nilai limit fungsi menggunakan metode substitusi langsung.</li>
+  <li>Menentukan nilai limit fungsi menggunakan metode pemfaktoran.</li>
+  <li>Menentukan nilai limit fungsi menggunakan metode merasionalkan bentuk akar.</li>
+  <li>Menyelesaikan permasalahan matematika yang berkaitan dengan limit fungsi secara tepat.</li>
+  <li>Menunjukkan sikap teliti, mandiri, dan percaya diri dalam menyelesaikan soal matematika.</li></ol>
+  <div class="row"><button class="btn" onclick="go('materi')">Lanjut ke Materi →</button></div></div>
+</section>
+
+<section class="page" id="materi">
+ <div class="top"><button class="btn g" onclick="go('menu')">← Menu</button><b>Materi Pembelajaran</b></div>
+ <div id="materiBody"></div>
+</section>
+
+<section class="page" id="game">
+ <div class="top"><button class="btn g" onclick="go('menu')">← Menu</button><b>Game Ular Tangga</b><button class="btn y" onclick="resetGame()">🔄 ULANGI PERMAINAN</button></div>
+ <div class="stats">
+  <div class="st"><b id="sSkor">0</b><small>Skor</small></div><div class="st"><b id="sB">0</b><small>Benar</small></div>
+  <div class="st"><b id="sS">0</b><small>Salah</small></div><div class="st"><b id="sP">0</b><small>Posisi Pion</small></div>
+ </div>
+ <div class="gm">
+  <div id="board"><div id="cells"></div><svg id="svg" viewBox="0 0 100 100"></svg><div id="pawn"></div></div>
+  <div class="side card">
+   <div id="dice">🎲</div>
+   <button class="btn" id="rollBtn" onclick="roll()">🎲 LEMPAR DADU</button>
+   <div id="msg">Tekan tombol untuk mulai bermain!</div>
+   <div class="leg">🪜 Pangkal tangga: jawab benar untuk naik<br>🐍 Kepala ular: jawab benar agar tidak turun<br><span style="background:#fff2b8;padding:0 6px;border-radius:6px">?</span> Kotak soal biasa (+10 poin jika benar)<br>Rekor skor: <b id="best">0</b></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="refleksi">
+ <div class="top"><button class="btn g" onclick="go('menu')">← Menu</button><b>Refleksi Diri</b></div>
+ <div class="card"><h2>📝 Refleksi Diri</h2><div id="rfBody"></div>
+  <div class="rq"><b>Bagian materi mana yang masih sulit saya pahami?</b><textarea id="rf5" placeholder="Tuliskan di sini..."></textarea></div>
+  <div class="rq"><b>Kesan, pesan, dan kesulitan selama pembelajaran</b><textarea id="rfK" placeholder="Tuliskan kesan, pesan, dan kesulitanmu..."></textarea></div>
+  <div class="row"><button class="btn y" onclick="saveRf()">💾 SIMPAN REFLEKSI</button></div>
+  <div id="rfMsg" style="text-align:center;font-weight:700;color:var(--ok);margin-top:10px"></div></div>
+ <div class="card" id="rfSum" style="display:none"><h2>📊 Ringkasan Refleksi</h2><div id="rfSumB"></div></div>
+</section>
+
+<section class="page" id="profil">
+ <div class="top"><button class="btn g" onclick="go('menu')">← Menu</button><b>Profil Pembuat</b></div>
+ <div class="card"><h2>👤 Profil Pembuat</h2><table class="prof" style="width:100%">
+  <tr><td><b>Nama</b></td><td>[Isi Nama]</td></tr><tr><td><b>Kelas</b></td><td>[Isi Kelas]</td></tr>
+  <tr><td><b>Sekolah</b></td><td>[Isi Nama Sekolah]</td></tr><tr><td><b>Mata Pelajaran</b></td><td>Matematika Wajib</td></tr>
+  <tr><td><b>Materi</b></td><td>Limit Fungsi</td></tr></table></div>
+</section>
+
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+</div></div>
+
+<script>
+(function(){
+var L=function(a,e){return '<span class="lim">lim<sub>x→'+a+'</sub></span> '+e};
+var F=function(n,d){return '<span class="f"><i>'+n+'</i><i>'+d+'</i></span>'};
+var $=function(i){return document.getElementById(i)};
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+
+/* NAVIGASI */
+window.go=function(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on')});$(id).classList.add('on');window.scrollTo({top:0,behavior:'smooth'});if(id==='refleksi')loadRf()};
+
+/* MATERI */
+$('materiBody').innerHTML=
+'<div class="card"><h2>1. Pengertian Limit Fungsi</h2><p>Limit adalah <b>nilai yang didekati oleh suatu fungsi</b> ketika variabel mendekati nilai tertentu. Yang penting adalah nilai yang didekati, bukan nilai fungsi tepat di titik itu.</p><div class="math">'+L('a','f(x)')+' = L</div><p>Dibaca: "limit f(x) untuk x mendekati a sama dengan L".</p></div>'+
+'<div class="card"><h2>2. Limit dengan Substitusi Langsung</h2><p>Ganti x dengan nilai yang didekati, <b>selama hasilnya terdefinisi</b> (bukan bentuk '+F('0','0')+').</p><div class="ex"><b>Contoh:</b><br>'+L('2','(x² + 3x + 1)')+' = 2² + 3(2) + 1 = 4 + 6 + 1 = <b>11</b></div></div>'+
+'<div class="card"><h2>3. Limit dengan Pemfaktoran</h2><p>Jika substitusi menghasilkan '+F('0','0')+', faktorkan pembilang/penyebut, coret faktor yang sama, lalu substitusikan.</p><ol><li>Substitusi, cek apakah '+F('0','0')+'.</li><li>Faktorkan.</li><li>Sederhanakan.</li><li>Substitusi kembali.</li></ol><div class="ex"><b>Contoh:</b> '+L('2',F('x² − 4','x − 2'))+'<br>= '+L('2',F('(x − 2)(x + 2)','x − 2'))+' = '+L('2','(x + 2)')+' = 2 + 2 = <b>4</b></div></div>'+
+'<div class="card"><h2>4. Limit dengan Merasionalkan Bentuk Akar</h2><p>Jika ada bentuk akar dan hasilnya '+F('0','0')+', kalikan pembilang dan penyebut dengan <b>bentuk sekawan</b> (tanda ± dibalik) agar akar hilang.</p><div class="ex"><b>Contoh:</b> '+L('0',F('√(x + 4) − 2','x'))+'<br>Kalikan sekawan '+F('√(x + 4) + 2','√(x + 4) + 2')+':<br>= '+L('0',F('(x + 4) − 4','x(√(x + 4) + 2)'))+' = '+L('0',F('1','√(x + 4) + 2'))+' = '+F('1','2 + 2')+' = <b>'+F('1','4')+'</b></div></div>'+
+'<div class="card"><h2>5. Rangkuman</h2><ul><li><b>Pengertian:</b> limit adalah nilai yang didekati fungsi saat x mendekati a.</li><li><b>Substitusi langsung:</b> ganti x dengan a bila hasilnya terdefinisi.</li><li><b>Pemfaktoran:</b> dipakai saat muncul '+F('0','0')+' pada fungsi pecahan aljabar; faktorkan lalu coret.</li><li><b>Merasionalkan:</b> dipakai pada bentuk akar; kalikan dengan bentuk sekawan.</li></ul><div class="row"><button class="btn y" onclick="go(\'game\')">Main Game Sekarang 🎲</button></div></div>';
+
+/* BANK SOAL (kunci sudah diverifikasi) */
+var Q=[
+{d:'Mudah',q:L('2','(x² + 3x + 1)'),o:['7','9','11','13'],a:2,e:'Substitusi x = 2: 4 + 6 + 1 = 11.'},
+{d:'Mudah',q:L('3','(2x + 5)'),o:['8','9','10','11'],a:3,e:'Substitusi x = 3: 2(3) + 5 = 11.'},
+{d:'Sedang',q:L('2',F('x² − 4','x − 2')),o:['2','3','4','5'],a:2,e:'x² − 4 = (x − 2)(x + 2). Setelah dicoret menjadi x + 2, lalu x = 2 → 4.'},
+{d:'Sedang',q:L('1',F('x² − 1','x − 1')),o:['1','2','3','4'],a:1,e:'x² − 1 = (x − 1)(x + 1). Hasil: x + 1 = 2.'},
+{d:'Mudah',q:L('0','(3x + 2)'),o:['0','1','2','3'],a:2,e:'Substitusi x = 0: 3(0) + 2 = 2.'},
+{d:'Mudah',q:L('2','(x² + 2x − 3)'),o:['3','5','7','9'],a:1,e:'Substitusi x = 2: 4 + 4 − 3 = 5.'},
+{d:'Sedang',q:L('3',F('x² − 9','x − 3')),o:['3','6','9','12'],a:1,e:'x² − 9 = (x − 3)(x + 3). Hasil: x + 3 = 6.'},
+{d:'Sulit',q:L('0',F('√(x + 4) − 2','x')),o:['1/2','1/3','1/4','1/5'],a:2,e:'Kalikan sekawan (√(x+4) + 2): hasil 1/(√(x+4) + 2). Untuk x = 0: 1/(2 + 2) = 1/4.'},
+{d:'Sedang',q:L('2',F('x² − 3x + 2','x − 2')),o:['0','1','2','3'],a:1,e:'x² − 3x + 2 = (x − 1)(x − 2). Hasil: x − 1 = 1.'},
+{d:'Sulit',q:L('1',F('x³ − 1','x − 1')),o:['1','2','3','4'],a:2,e:'x³ − 1 = (x − 1)(x² + x + 1). Hasil: 1 + 1 + 1 = 3.'},
+{d:'Mudah',q:L('2',F('x² + 4x','x + 2')),o:['2','3','4','5'],a:1,e:'Penyebut tidak nol di x = 2, jadi substitusi langsung: (4 + 8)/4 = 12/4 = 3.'},
+{d:'Sedang',q:L('4',F('x² − 16','x − 4')),o:['4','6','8','10'],a:2,e:'x² − 16 = (x − 4)(x + 4). Hasil: x + 4 = 8.'},
+{d:'Sulit',q:L('0',F('√(x + 9) − 3','x')),o:['1/3','1/6','1/9','1/12'],a:1,e:'Kalikan sekawan: hasil 1/(√(x+9) + 3). Untuk x = 0: 1/(3 + 3) = 1/6.'},
+{d:'Sedang',q:L('−2',F('x² + 5x + 6','x + 2')),o:['−3','−1','1','3'],a:2,e:'x² + 5x + 6 = (x + 2)(x + 3). Hasil: x + 3, untuk x = −2 → 1.'},
+{d:'Sedang',q:L('1',F('x² + x − 2','x − 1')),o:['1','2','3','4'],a:2,e:'x² + x − 2 = (x + 2)(x − 1). Hasil: x + 2 = 3.'}
+];
+
+/* PAPAN */
+var LAD={4:25,13:46,33:49,42:63,50:69,62:81,74:92},SNK={27:5,40:3,43:18,54:31,66:45,89:53,95:75,99:41},QS=[8,22,36,58,71,86];
+function xy(n){if(n<1)return[-4,95];var r=Math.floor((n-1)/10),c=(n-1)%10;if(r%2)c=9-c;return[c*10+5,(9-r)*10+5]}
+(function(){var h='';for(var r=9;r>=0;r--)for(var c=0;c<10;c++){var n=r%2?r*10+(10-c):r*10+c+1;
+ var cl='c '+((r+c)%2?'b':'a');if(QS.indexOf(n)>-1||LAD[n]||SNK[n])cl='c q';if(n===100)cl='c e';
+ h+='<div class="'+cl+'">'+n+(LAD[n]?' 🪜':'')+(SNK[n]?' 🐍':'')+(n===100?' 🏆':'')+'</div>'}
+ $('cells').innerHTML=h;
+ var s='';
+ for(var b in LAD){var p=xy(+b),t=xy(LAD[b]),dx=t[0]-p[0],dy=t[1]-p[1],len=Math.sqrt(dx*dx+dy*dy),nx=-dy/len*1.4,ny=dx/len*1.4;
+  s+='<line x1="'+(p[0]+nx)+'" y1="'+(p[1]+ny)+'" x2="'+(t[0]+nx)+'" y2="'+(t[1]+ny)+'" stroke="#8a5a2b" stroke-width="1" stroke-linecap="round"/><line x1="'+(p[0]-nx)+'" y1="'+(p[1]-ny)+'" x2="'+(t[0]-nx)+'" y2="'+(t[1]-ny)+'" stroke="#8a5a2b" stroke-width="1" stroke-linecap="round"/>';
+  for(var k=1;k<len/4;k++){var f=k*4/len;s+='<line x1="'+(p[0]+dx*f+nx)+'" y1="'+(p[1]+dy*f+ny)+'" x2="'+(p[0]+dx*f-nx)+'" y2="'+(p[1]+dy*f-ny)+'" stroke="#c78a45" stroke-width=".8"/>'}}
+ var cols=['#2fb36b','#e0475b','#7a4fd6','#f08a24','#1f9fc9','#c4439a','#4a8f2a','#d1a800'],i=0;
+ for(var a in SNK){var p=xy(+a),t=xy(SNK[a]),dx=t[0]-p[0],dy=t[1]-p[1],len=Math.sqrt(dx*dx+dy*dy),nx=-dy/len,ny=dx/len,pts=[];
+  for(var k=0;k<=30;k++){var f=k/30,w=Math.sin(f*Math.PI*4)*3;pts.push((p[0]+dx*f+nx*w).toFixed(1)+','+(p[1]+dy*f+ny*w).toFixed(1))}
+  var col=cols[i++%cols.length];
+  s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.4" fill="'+col+'"/><circle cx="'+(p[0]-.8)+'" cy="'+(p[1]-.6)+'" r=".5" fill="#fff"/><circle cx="'+(p[0]+.8)+'" cy="'+(p[1]-.6)+'" r=".5" fill="#fff"/>'}
+ $('svg').innerHTML=s})();
+
+/* STATE */
+var st,deck=[];
+function best(){try{return +localStorage.getItem('limitBest')||0}catch(e){return 0}}
+function draw(){$('sSkor').textContent=st.skor;$('sB').textContent=st.b;$('sS').textContent=st.s;$('sP').textContent=st.pos;$('best').textContent=best();
+ var p=xy(st.pos);$('pawn').style.left=(p[0]-3)+'%';$('pawn').style.top=(p[1]-3)+'%'}
+function msg(t){$('msg').innerHTML=t}
+window.resetGame=function(){st={pos:0,skor:0,b:0,s:0,busy:false};deck=[];$('ov').classList.remove('on');$('rollBtn').disabled=false;$('dice').textContent='🎲';msg('Permainan dimulai! Tekan LEMPAR DADU.');draw()};
+function nextQ(){if(!deck.length){deck=Q.map(function(_,i){return i});for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=deck[i];deck[i]=deck[j];deck[j]=t}}return Q[deck.pop()]}
+function modal(h){$('md').innerHTML=h;$('ov').classList.add('on')}
+
+function ask(kind){return new Promise(function(res){
+ var q=nextQ(),lbl=kind==='t'?'🪜 Kamu di pangkal tangga! Jawab benar untuk naik.':kind==='u'?'🐍 Kamu di kepala ular! Jawab benar agar tidak turun.':'❓ Kotak soal! Jawab benar untuk +10 poin.';
+ var h='<span class="dif">'+q.d+'</span><p style="margin:8px 0;font-weight:600">'+lbl+'</p><h3 style="color:var(--tx)">Nilai dari '+q.q+' adalah ...</h3>';
+ q.o.forEach(function(o,i){h+='<button class="opt" data-i="'+i+'"><b>'+'ABCD'[i]+'.</b> '+o+'</button>'});
+ h+='<div id="fb"></div>';modal(h);
+ var ob=document.querySelectorAll('.opt'),done=false;
+ ob.forEach(function(b){b.onclick=function(){if(done)return;done=true;var i=+b.dataset.i,ok=i===q.a;
+  ob.forEach(function(x){x.disabled=true});ob[q.a].classList.add('ok');if(!ok)b.classList.add('no');
+  $('fb').innerHTML='<div class="fb '+(ok?'ok':'no')+'">'+(ok?'HEBAT! JAWABAN KAMU BENAR!':'TETAP SEMANGAT! COBA PELAJARI KEMBALI MATERINYA!')+'<p><b>Pembahasan:</b> Jawaban yang benar: <b>'+'ABCD'[q.a]+'. '+q.o[q.a]+'</b>. '+q.e+'</p></div><div class="row"><button class="btn" id="nx">Lanjut ▶</button></div>';
+  if(ok){st.b++;st.skor+=10}else st.s++;draw();
+  $('nx').onclick=function(){$('ov').classList.remove('on');res(ok)}}})})}
+
+async function move(to){var d=to>st.pos?1:-1;while(st.pos!==to){st.pos+=d;draw();await sleep(230)}}
+
+window.roll=async function(){if(st.busy)return;st.busy=true;$('rollBtn').disabled=true;
+ var f=['⚀','⚁','⚂','⚃','⚄','⚅'],dd=$('dice'),v;dd.classList.add('r');
+ for(var i=0;i<6;i++){dd.textContent=f[Math.floor(Math.random()*6)];await sleep(90)}
+ v=Math.floor(Math.random()*6)+1;dd.classList.remove('r');dd.textContent=f[v-1];
+ if(st.pos+v>100){msg('Dadu <b>'+v+'</b>: melebihi 100. Butuh angka pas '+(100-st.pos)+' atau kurang. Coba lagi!');st.busy=false;$('rollBtn').disabled=false;return}
+ msg('Dadu <b>'+v+'</b>. Pion melangkah...');await move(st.pos+v);
+ if(st.pos===100){win();return}
+ var p=st.pos,kind=LAD[p]?'t':SNK[p]?'u':QS.indexOf(p)>-1?'q':null;
+ if(kind){var ok=await ask(kind);
+  if(kind==='t'&&ok){msg('🪜 Benar! Kamu naik tangga ke kotak '+LAD[p]+'!');await sleep(400);await move(LAD[p])}
+  else if(kind==='t')msg('Jawaban salah, kamu tidak naik tangga.');
+  else if(kind==='u'&&!ok){msg('🐍 Salah! Kamu turun ke kotak '+SNK[p]+'.');await sleep(400);await move(SNK[p])}
+  else if(kind==='u')msg('🛡️ Benar! Kamu selamat dari ular!');
+  else msg(ok?'Mantap! +10 poin.':'Belum tepat, tetap semangat!')}
+ else msg('Dadu <b>'+v+'</b>: kamu di kotak '+p+'. Lanjutkan!');
+ st.busy=false;$('rollBtn').disabled=false};
+
+function win(){var nb=st.skor>best();try{if(nb)localStorage.setItem('limitBest',st.skor)}catch(e){}draw();
+ modal('<div style="text-align:center"><div style="font-size:4rem">🏆</div><h2>SELAMAT! KAMU MENANG!</h2><p>Kamu mencapai kotak 100.</p><div class="stats" style="margin-top:12px"><div class="st"><b>'+st.skor+'</b><small>Skor</small></div><div class="st"><b>'+st.b+'</b><small>Benar</small></div><div class="st"><b>'+st.s+'</b><small>Salah</small></div><div class="st"><b>'+Math.round(st.b/Math.max(1,st.b+st.s)*100)+'%</b><small>Akurasi</small></div></div>'+(nb?'<p>🎉 Rekor skor baru!</p>':'')+'<div class="row"><button class="btn y" id="w1">ULANGI PERMAINAN</button><button class="btn" id="w2">Isi Refleksi →</button></div></div>');
+ $('w1').onclick=resetGame;$('w2').onclick=function(){$('ov').classList.remove('on');go('refleksi')}}
+
+/* REFLEKSI */
+var RQ=['Apakah saya sudah memahami pengertian limit fungsi?','Apakah saya dapat menyelesaikan soal limit menggunakan substitusi langsung?','Apakah saya memahami cara menyelesaikan limit dengan pemfaktoran?','Apakah saya dapat menyelesaikan limit bentuk akar dengan merasionalkan?','Apakah permainan ular tangga membantu saya memahami materi limit?'],
+ OP=['Sangat Paham','Paham','Cukup Paham','Belum Paham'];
+var h='';RQ.forEach(function(q,i){h+='<div class="rq"><b>'+(i+1)+'. '+q+'</b><br>';OP.forEach(function(o){h+='<label><input type="radio" name="r'+i+'" value="'+o+'"> '+o+'</label>'});h+='</div>'});$('rfBody').innerHTML=h;
+function loadRf(){var d;try{d=JSON.parse(localStorage.getItem('limitRf'))}catch(e){d=null}if(!d){$('rfSum').style.display='none';return}
+ RQ.forEach(function(_,i){var r=document.querySelector('input[name=r'+i+'][value="'+d.r[i]+'"]');if(r)r.checked=true});$('rf5').value=d.sulit||'';$('rfK').value=d.kesan||'';sum(d)}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function sum(d){var h='<ul>';RQ.forEach(function(q,i){h+='<li>'+q+'<br><span class="tag2">'+(d.r[i]||'Belum diisi')+'</span></li>'});
+ h+='</ul><p><b>Bagian yang sulit:</b> '+(esc(d.sulit)||'-')+'</p><p><b>Kesan, pesan, kesulitan:</b> '+(esc(d.kesan)||'-')+'</p><small>Disimpan: '+d.t+'</small>';$('rfSumB').innerHTML=h;$('rfSum').style.display='block'}
+window.saveRf=function(){var r=RQ.map(function(_,i){var c=document.querySelector('input[name=r'+i+']:checked');return c?c.value:''});
+ if(r.indexOf('')>-1){$('rfMsg').style.color='var(--no)';$('rfMsg').textContent='Mohon pilih jawaban untuk semua pertanyaan.';return}
+ var d={r:r,sulit:$('rf5').value,kesan:$('rfK').value,t:new Date().toLocaleString('id-ID')},ok=true;
+ try{localStorage.setItem('limitRf',JSON.stringify(d))}catch(e){ok=false}
+ $('rfMsg').style.color='var(--ok)';$('rfMsg').textContent=ok?'✅ Refleksi berhasil disimpan!':'✅ Refleksi ditampilkan (penyimpanan browser tidak tersedia).';sum(d)};
+
+resetGame();
+})();
+</script>
+</body>
+</html>
